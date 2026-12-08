@@ -1,0 +1,11 @@
+{
+  "invalidToken": "github_pat_intentionally_invalid_for_negative_test",
+  "missingRepositories": [
+    { "case": "a non-existing repository", "owner": "microsoft", "name": "zzqxv-no-such-repo-8f3k2j9" },
+    { "case": "a non-existing owner", "owner": "zzqxv-no-such-owner-8f3k2j9", "name": "playwright" },
+    { "case": "an invalid repository name", "owner": "microsoft", "name": "bad name!" }
+  ],
+  "notFoundMessage": "Not Found",
+  "unauthenticatedMessage": "Requires authentication",
+  "badCredentialsMessage": "Bad credentials"
+}

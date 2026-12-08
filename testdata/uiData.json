@@ -1,0 +1,27 @@
+{
+  "search": {
+    "term": "playwright",
+    "expectedRepository": {
+      "owner": "microsoft",
+      "name": "playwright",
+      "visibility": "Public",
+      "descriptionContains": "framework for Web Testing and Automation",
+      "defaultBranch": "main"
+    },
+    "expectedTabs": ["Code", "Issues", "Pull requests", "Actions"],
+    "readmeContains": "Playwright",
+    "noMatchTerm": "zzqxv-no-such-repo-8f3k2j9"
+  },
+  "profile": {
+    "username": "octocat"
+  },
+  "invalidRepository": {
+    "owner": "octocat",
+    "name": "zzqxv-no-such-repo-8f3k2j9"
+  },
+  "capstoneRepository": {
+    "visibility": "Private",
+    "defaultBranch": "main",
+    "readmeContains": "AIQE Capstone"
+  }
+}

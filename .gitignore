@@ -19,3 +19,7 @@ node_modules/
 
 # Word lock files
 ~$*
+
+# Screenshots may show account data; keep them local (folder kept via .gitkeep)
+/screenshots/*
+!/screenshots/.gitkeep

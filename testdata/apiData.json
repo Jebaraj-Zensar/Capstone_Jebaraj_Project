@@ -1,0 +1,21 @@
+{
+  "publicRepository": {
+    "owner": "microsoft",
+    "name": "playwright",
+    "fullName": "microsoft/playwright",
+    "visibility": "public",
+    "defaultBranch": "main",
+    "htmlUrl": "https://github.com/microsoft/playwright"
+  },
+  "publicUser": {
+    "login": "octocat",
+    "type": "User",
+    "htmlUrl": "https://github.com/octocat"
+  },
+  "requiredUserFields": ["login", "id", "type", "html_url", "created_at"],
+  "requiredRepositoryFields": ["id", "name", "full_name", "owner", "private", "visibility", "default_branch", "html_url"],
+  "capstoneRepository": {
+    "visibility": "private",
+    "defaultBranch": "main"
+  }
+}
