@@ -21,7 +21,7 @@ This log records each time AI was used on the capstone: what was asked, what cam
 | Field | Values |
 |---|---|
 | **Phase** | P1 Analyze Requirements · P2 Design Test Scenarios · P3 Build Framework · P4 UI Automation · P5 API Automation · P6 Combined UI+API · P7 Review with AI · P8 CI (GitHub Actions) · P9 Documentation · P10 Presentation / Viva |
-| **AI role** | Requirement Reviewer · Test Designer · Code Generator · Code Reviewer · Framework Advisor · Debugging Assistant |
+| **AI role** | Requirement Reviewer · Test Designer · Code Generator · Code Reviewer · Framework Advisor · Debugging Assistant · CI Reviewer |
 | **Decision** | Accepted as-is · Accepted with changes · Rejected |
 | **Status** | Pending · Reviewed · Validated · Used |
 
@@ -32,7 +32,8 @@ This log records each time AI was used on the capstone: what was asked, what cam
 | Tool | Version / model | Used for | Access notes |
 |---|---|---|---|
 | Claude Code (VS Code extension) | Claude Opus 5.5 | Setting up the log, framework design, code generation and review | Local workspace only; no tokens shared |
-| _add others (e.g. GitHub Copilot, ChatGPT)_ | | | |
+| Claude independent reviewer agents (started from Claude Code) | Claude | Code, framework and CI reviews (AI-008, AI-012). Given the code but not the author's reasoning, so the review isn't anchored | Told not to open `.env` |
+| _add others you used (e.g. GitHub Copilot, a local model)_ | | | |
 
 ---
 
@@ -42,27 +43,28 @@ This log records each time AI was used on the capstone: what was asked, what cam
 
 | Phase | Entries | Accepted as-is | Accepted with changes | Rejected |
 |---|---|---|---|---|
-| P1 Analyze Requirements | 1 | 0 | 0 | 0 |
-| P2 Design Test Scenarios | 0 | 0 | 0 | 0 |
-| P3 Build Framework | 1 | 0 | 0 | 0 |
-| P4 UI Automation | 0 | 0 | 0 | 0 |
-| P5 API Automation | 0 | 0 | 0 | 0 |
-| P6 Combined UI+API | 0 | 0 | 0 | 0 |
-| P7 Review with AI | 0 | 0 | 0 | 0 |
-| P8 CI (GitHub Actions) | 0 | 0 | 0 | 0 |
-| P9 Documentation | 0 | 0 | 0 | 0 |
+| P1 Analyze Requirements | 2 | 0 | 0 | 0 |
+| P2 Design Test Scenarios | 1 | 0 | 0 | 0 |
+| P3 Build Framework | 3 | 0 | 0 | 0 |
+| P4 UI Automation | 4 | 0 | 0 | 0 |
+| P5 API Automation | 1 | 0 | 0 | 0 |
+| P6 Combined UI+API | 1 | 0 | 0 | 0 |
+| P7 Review with AI | 2 | 0 | 2 | 0 |
+| P8 CI (GitHub Actions) | 1 | 0 | 0 | 0 |
+| P9 Documentation | 1 | 0 | 0 | 0 |
 | P10 Presentation / Viva | 0 | 0 | 0 | 0 |
 
-### 3.2 Coverage by AI role (all six roles required by the brief)
+### 3.2 Coverage by AI role (the six roles in the summary brief, plus CI Reviewer from the detailed brief)
 
 | AI role | Used? | Entry IDs |
 |---|---|---|
-| Requirement Reviewer | ☐ | |
-| Test Designer | ☐ | |
-| Code Generator | ☐ | |
-| Code Reviewer | ☐ | |
-| Framework Advisor | ☑ | AI-001, AI-002 |
-| Debugging Assistant | ☐ | |
+| Requirement Reviewer | ☑ | AI-005, AI-009 |
+| Test Designer | ☑ | AI-010 |
+| Code Generator | ☑ | AI-003, AI-004, AI-006, AI-007, AI-011 |
+| Code Reviewer | ☑ | AI-008 |
+| CI Reviewer | ☑ | AI-012 |
+| Framework Advisor | ☑ | AI-001, AI-002, AI-006, AI-007, AI-012 |
+| Debugging Assistant | ☑ | AI-013 |
 
 ### 3.3 Where AI was wrong or needed correcting
 
@@ -70,7 +72,15 @@ Your strongest viva evidence. List every case where you caught and fixed an AI m
 
 | Entry | What the AI got wrong | How it was caught | Fix applied |
 |---|---|---|---|
-| | | | |
+| AI-008 | The reviewer suggested replacing the About-description locator with `.BorderGrid-cell:has(About) p`, saying it was "more robust" | Tested on live github.com before accepting: **0 matches** on two repositories (the current locator matched 1 on both) | Suggestion rejected; current locator kept |
+| AI-008 | The reviewer's first fix for the settings test (`dashboardPage.open('/settings/profile')`) wouldn't have worked: `DashboardPage.open()` ignored the path (its own finding #6) | Read the code before applying | Used its alternative instead (`SettingsPage` fixture) and fixed `open()` |
+| AI-008 | Suggested `satisfies` for JSON test data | Checked the types: `"Public"` in a JSON import is a `string`, so `satisfies` wouldn't compile | Rejected |
+| AI-007 | AI's `tsconfig.json` used `moduleResolution: "node"`, removed in TypeScript 7 | `npx tsc --noEmit` failed | Switched to `module: preserve` / `moduleResolution: bundler` |
+| AI-011 | AI imported a type `Playwright` that `@playwright/test` doesn't export | Type-check failed | Used `PlaywrightWorkerArgs['playwright']` |
+| AI-011 | A bulk edit for review finding A4 also escaped regex characters inside a **URL** (`/${escapeRegExp(username)}`) and escaped one name **twice** | Read the diff before running tests | Reverted those two spots; escaping kept only inside `RegExp` |
+| AI-011 | `tsconfig.json` included a non-existent `test-data` folder after the data moved to `testdata/` | Independent review finding A7, confirmed with grep | Fixed the path |
+| AI-012 | The reviewer suggested removing `getPageTitle()` / `getCurrentURL()` as unused | Checked against the brief: Part 4 explicitly suggests them for BasePage | Rejected; kept |
+| AI-012 | The reviewer suggested `vars.GITHUB_USERNAME` instead of `github.repository_owner` | Owner = the personal account for this repository; an extra variable adds setup and nothing else | Rejected |
 
 ---
 
@@ -84,7 +94,7 @@ Your strongest viva evidence. List every case where you caught and fixed an AI m
 | **Phase** | P1 Analyze Requirements |
 | **AI role** | Framework Advisor |
 | **Tool** | Claude Code (Claude Opus 5.5) |
-| **Input given to AI** | `CapstoneProject_GitHub_UI_API.docx` (capstone brief, no secrets) |
+| **Input given to AI** | `CapstoneProject_GitHub_UI_API.docx` (capstone brief, no secrets; now in `Artifacts/`) |
 | **Prompt** | "Can you please help me to track the AI usage for this capstone project end-to-end as AI usage evidence and documentation purpose." |
 | **AI output** | Read the brief. Created `docs/ai-usage/AI_USAGE_LOG.md` (this log, with a phase/role structure based on the brief's Implementation Approach and AI Usage Guidelines), `docs/ai-usage/RESPONSIBLE_AI_CHECKLIST.md` and the `docs/ai-usage/evidence/` folder. |
 | **Review (human)** | Pending: check that the phases and roles match the brief, and that the template fields are enough for the evaluators. |
@@ -113,6 +123,226 @@ Your strongest viva evidence. List every case where you caught and fixed an AI m
 | **Evidence** | `.gitignore`; commit "first commit"; https://github.com/krishnamachary-nt-sundar/AIQE_Capstone_B6_20261202 (private) |
 | **Status** | Pending |
 
+### AI-003 — Set up the Playwright project with the default wizard options
+
+| Field | Detail |
+|---|---|
+| **Date** | 2026-12-03 |
+| **Phase** | P3 Build Framework |
+| **AI role** | Code Generator |
+| **Tool** | Claude Code (Claude Opus 5.5) |
+| **Input given to AI** | Project folder; no secrets |
+| **Prompt** | "Can you please help me to initialize a new playwright project here by following the default options in the npx init playwright wizard?" |
+| **AI output** | Ran `npm init playwright@latest -- --quiet` (wizard defaults: TypeScript, `tests/` folder, no GitHub Actions workflow, browsers installed). This created `package.json`, `package-lock.json`, `playwright.config.ts` and `tests/example.spec.ts`, with `@playwright/test` 1.65.2. The existing `.gitignore` (which excludes `.env`) was kept. |
+| **Review (human)** | Pending: check `playwright.config.ts` and the dependency versions. |
+| **Validation** | AI ran `npx playwright test`: **6 passed** (2 example tests × Chromium, Firefox, WebKit). Pending: rerun it yourself. |
+| **Decision** | Pending |
+| **Changes made by me** | |
+| **Evidence** | `package.json`, `playwright.config.ts`, `tests/example.spec.ts`; test run output above |
+| **Status** | Pending |
+
+### AI-004 — Write the README and move the problem statement into Artifacts/
+
+| Field | Detail |
+|---|---|
+| **Date** | 2026-12-03 |
+| **Phase** | P9 Documentation |
+| **AI role** | Code Generator |
+| **Tool** | Claude Code (Claude Opus 5.5) |
+| **Input given to AI** | Capstone brief, current project files; no secrets |
+| **Prompt** | (#4) "Since, it is a capstone project which is created to implement the learning of AIQE using playwright in the GitHub application, I will request to track all the AI usage as well as created the required ReadMe file which can be helpful for reference purpose." (#5) "I have created a folder with name Artifacts where I have kept the Capstone project problem statement." Follow-up: "do the 4 and 5" |
+| **AI output** | Found that no `Artifacts/` folder existed in the project; created it and moved the brief there with `git mv` (keeps its git history). Wrote `README.md`: overview, tech stack, setup, secrets handling with a fine-grained token, run commands, current and planned project structure, planned scenarios, an AI-assisted development section linking to `docs/ai-usage/`, and a progress table against the required deliverables. Planned items are clearly marked as planned, not done. |
+| **Review (human)** | Pending: check the README is accurate (versions, commands, planned layout matches your intended design). |
+| **Validation** | Pending: open the README on GitHub and check all links work. |
+| **Decision** | Pending |
+| **Changes made by me** | |
+| **Evidence** | `README.md`, `Artifacts/CapstoneProject_GitHub_UI_API.docx` |
+| **Status** | Pending |
+
+### AI-005 — Check the project against the GitHub Quick Start Guide
+
+| Field | Detail |
+|---|---|
+| **Date** | 2026-12-03 |
+| **Phase** | P3 Build Framework |
+| **AI role** | Requirement Reviewer |
+| **Tool** | Claude Code (Claude Opus 5.5) |
+| **Input given to AI** | The "GitHub Quick Start Guide" text (no secrets) |
+| **Prompt** | Pasted the full GitHub Quick Start Guide with no extra instruction. |
+| **AI output** | Checked the project against the guide's Capstone Readiness Checklist. Installed `dotenv` and turned on its loading in `playwright.config.ts`. Created `.env.example` (placeholders, committed) and a local `.env` (git-ignored; `GITHUB_TOKEN` left as a placeholder for me to fill in). Created `.github/workflows/`. Updated the README's configuration section to the guide's variable names. Flagged that the current token cannot create or delete repositories (needed later for the combined scenario). |
+| **Review (human)** | Pending |
+| **Validation** | AI checked: `git check-ignore` confirms `.env` is ignored and `.env.example` is tracked; dotenv loads all 5 variables; `npx playwright test` still passes 6 out of 6. Pending: VS Code GitHub sign-in and Copilot check (only I can do these). |
+| **Decision** | Pending |
+| **Changes made by me** | |
+| **Evidence** | `.env.example`, `playwright.config.ts`, `.github/workflows/`, `README.md` |
+| **Status** | Pending |
+
+### AI-006 — Automate the GitHub UI login
+
+| Field | Detail |
+|---|---|
+| **Date** | 2026-12-03 |
+| **Phase** | P4 UI Automation |
+| **AI role** | Code Generator + Framework Advisor |
+| **Tool** | Claude Code (Claude Opus 5.5) |
+| **Input given to AI** | Project files; no credentials (password and token were **not** given to the AI) |
+| **Prompt** | "I want to automate the login" |
+| **AI output** | Checked the live github.com/login page first; each locator (`Username or email address`, `Password`, `Sign in` button) matched exactly 1 element. Built: `src/config/env.ts` (typed config with a clear error for missing values), `BasePage` (navigation, logged-in check via `<meta name="user-login">`, screenshots), `HomePage`, `LoginPage` (sign-in, optional 2FA TOTP via `otpauth`, and clear errors for email device verification or 2FA without a secret), and `tests/auth.setup.ts`. The setup signs in once, saves the session to `playwright/.auth/user.json` (git-ignored) and reuses it while valid; `npm run auth:manual` signs in by hand for accounts that can't be automated. Added `chromium-authenticated` and `setup` projects to `playwright.config.ts` and a "Navigate after authentication" spec (2 tests). New dependencies: `otpauth`. |
+| **Design choice (why)** | Logging in once and reusing the session instead of logging in in every test: faster, and avoids GitHub's rate limits and new-device email checks, which would make tests flaky. |
+| **Review (human)** | Pending: read `LoginPage.ts` and `auth.setup.ts`. Decide whether to use your main account or a separate test account. |
+| **Validation** | AI ran the suite: 6 anonymous tests passed; setup stopped as expected with "Missing environment variable GITHUB_PASSWORD"; `git check-ignore` confirms `.env` and `playwright/.auth/user.json` are ignored. **Not yet validated against a real login.** The 2FA field locator (`#app_totp`) could not be checked without signing in. Pending: run `npm run test:auth` after filling `.env`. |
+| **Decision** | Pending |
+| **Changes made by me** | |
+| **Evidence** | `src/`, `tests/auth.setup.ts`, `tests/ui/authenticated/navigate-after-login.spec.ts`, `playwright.config.ts` |
+| **Status** | Pending |
+
+### AI-007 — Custom Fixtures challenge: build fixtures and refactor tests
+
+| Field | Detail |
+|---|---|
+| **Date** | 2026-12-07 |
+| **Phase** | P4 UI Automation |
+| **AI role** | Code Generator + Framework Advisor |
+| **Tool** | Claude Code (Claude Opus 5.5) |
+| **Input given to AI** | The "Hands-on Challenge: Custom Fixtures Framework Enhancement" brief (pasted); project files; no secrets |
+| **Prompt** | Pasted the full Custom Fixtures challenge with no extra instruction. |
+| **AI output** | Reviewed the framework (Step 1). Created `src/fixtures/customFixtures.ts` with `loginPage`, `dashboardPage`, `repositoryPage`, `searchPage` (and later `settingsPage`). Renamed `HomePage` to `DashboardPage` (`verifyDashboard`). New `RepositoryPage`, `SearchPage` and `test-data/ui-test-data.json`. Refactored the logged-in spec and added `repository-details.spec.ts` and `search.spec.ts` (positive and negative), replacing the wizard's `example.spec.ts`. Added `tsconfig.json` (strict) and `npm run typecheck`. `BasePage.open` now waits for `domcontentloaded`. Wrote `docs/challenges/CUSTOM_FIXTURES.md` (observations, before/after, comparison, extra-fixture evaluation, viva answers). |
+| **Review (human)** | Pending: read `customFixtures.ts` and the specs; confirm the Step 14 decisions in the write-up. |
+| **Validation** | AI checked every new locator on live github.com first (each matched 1 element). `npm run typecheck` passes. **9 of 9 passed** in Chromium, Firefox and WebKit; **18 of 18** with `--repeat-each=2` (no flakiness). The 2 logged-in tests are refactored but haven't run yet (sign-in not set up). Problem found and fixed: TypeScript 7 rejected `moduleResolution: node`, switched to `bundler`. |
+| **Decision** | Pending |
+| **Changes made by me** | |
+| **Evidence** | `src/fixtures/customFixtures.ts`, `tests/ui/`, `docs/challenges/CUSTOM_FIXTURES.md`, `docs/challenges/evidence/custom-fixtures-execution-report.png` |
+| **Status** | Pending |
+
+### AI-008 — Custom Fixtures challenge: independent AI review (Step 11) and triage (Step 12)
+
+| Field | Detail |
+|---|---|
+| **Date** | 2026-12-07 |
+| **Phase** | P7 Review with AI |
+| **AI role** | Code Reviewer |
+| **Tool** | Claude Code: a separate reviewer agent (Claude), given the code only, not the author's reasoning |
+| **Input given to AI** | `src/fixtures/customFixtures.ts`, pages, specs, config (`.env` excluded on purpose) |
+| **Prompt** | The challenge's Step 11 prompt, word for word: "Act as a Senior Playwright Test Architect. I have implemented Custom Fixtures. Review… Readability, Naming, Reusability, Maintainability, Playwright Best Practices, Risks, Improvement Opportunities. Categorize findings as Critical / Important / Optional. Provide 3 Strengths, 3 Improvements. Do not overengineer the framework." |
+| **AI output** | 0 Critical, 3 Important, 4 Optional findings; 3 strengths. Full table in `docs/challenges/CUSTOM_FIXTURES.md` (Steps 11–12). |
+| **Review (human)** | Each finding was checked against the code and live GitHub before deciding. Proposed: **ACCEPT** 3 (#1 login wait race, #4 failure screenshot/trace, #6 `open()` dropping the path); **MODIFY** 1 (#2 → new `SettingsPage` fixture); **REJECT** 3 (#3 suggested locator is wrong, #5 keep `loginPage` fixture, #7 `satisfies` doesn't compile on JSON). Pending: confirm in the "My decision" column. |
+| **Validation** | After applying: `npm run typecheck` passes; 9 anonymous tests still pass in 3 browsers. |
+| **Decision** | Accepted with changes (pending confirmation) |
+| **Changes made by me** | |
+| **Evidence** | `docs/challenges/CUSTOM_FIXTURES.md`; `LoginPage.ts`, `SettingsPage.ts`, `playwright.config.ts` |
+| **Status** | Reviewed |
+
+### AI-009 — Requirement review from the detailed brief and the GitHub requirements specification
+
+| Field | Detail |
+|---|---|
+| **Date** | 2026-12-08 |
+| **Phase** | P1 Analyze Requirements |
+| **AI role** | Requirement Reviewer |
+| **Tool** | Claude Code (Claude Opus 5.5) |
+| **Input given to AI** | The 4 Word files now in `Artifacts/` (detailed brief, Requirements Specification v1.0, summary brief, Quick Start Guide); no secrets |
+| **Prompt** | "Read these word files and try to complete it". The AI then applied the brief's Part 1 prompt: "Act as a Senior Quality Engineer… Identify ambiguities, missing acceptance criteria, assumptions, risks, dependencies… Do not invent missing requirements. Clearly separate Facts, Assumptions, Questions, Recommendations." |
+| **AI output** | `docs/REQUIREMENT_REVIEW.md`: objective, in/out of scope (with requirement IDs), preconditions, 10 Facts (each with a source; F5–F9 checked live with curl/Playwright), 5 Assumptions, 4 Questions, 4 Recommendations, 7 Risks, 11 acceptance criteria, authentication, test data, cleanup, automation opportunities |
+| **Accepted suggestions** | Pending your review |
+| **Rejected suggestions** | — |
+| **Reason** | — |
+| **Final implementation** | `docs/REQUIREMENT_REVIEW.md` |
+| **Responsible AI consideration** | Facts limited to what the documents say or what was observed live; anything else is labelled Assumption or Question |
+| **Review (human)** | Pending: confirm the scope, assumptions A1–A5, and ask the trainer Q1–Q4 |
+| **Validation** | Live checks done by the AI: anonymous 404 for the private repo, 401 messages, the rate-limit header, repository page elements |
+| **Decision** | Pending |
+| **Evidence** | `docs/REQUIREMENT_REVIEW.md` |
+| **Status** | Pending |
+
+### AI-010 — Test scenario design
+
+| Field | Detail |
+|---|---|
+| **Date** | 2026-12-08 |
+| **Phase** | P2 Design Test Scenarios |
+| **AI role** | Test Designer |
+| **Tool** | Claude Code (Claude Opus 5.5) |
+| **Input given to AI** | The requirement review and the brief's Part 2 minimums |
+| **Prompt** | Brief Part 14 Test Designer prompt: "Generate positive, negative and boundary test scenarios for GitHub repository search, repository validation and repository REST API operations. Group the scenarios as: UI, API, Integrated, Security and Configuration, Cleanup." |
+| **AI output** | `docs/TEST_SCENARIOS.md`: 9 UI, 12 API, 2 integrated, 6 security/config, 2 cleanup, 4 CI scenarios, each traced to requirement IDs, with a minimum-coverage table and automation status |
+| **Accepted suggestions** | Pending your review |
+| **Rejected suggestions** | Not automated, with reasons recorded: UI-09 sign-out (would end the shared saved session), API-11 pagination bounds and API-12 duplicate name (candidates for later) |
+| **Reason** | Brief: "Quality is more important than feature count"; "avoid destructive account-level UI operations" |
+| **Final implementation** | `docs/TEST_SCENARIOS.md` |
+| **Responsible AI consideration** | No scenario relies on behaviour that wasn't documented or observed |
+| **Review (human)** | Pending |
+| **Validation** | Each automated scenario links to the spec that implements it; the coverage table was checked against the brief's Part 2 / Part 17 numbers |
+| **Decision** | Pending |
+| **Evidence** | `docs/TEST_SCENARIOS.md` |
+| **Status** | Pending |
+
+### AI-011 — Complete the framework: pages, API service layer, utilities, test data, tests, CI
+
+| Field | Detail |
+|---|---|
+| **Date** | 2026-12-08 |
+| **Phase** | P4 UI · P5 API · P6 Combined · P8 CI |
+| **AI role** | Code Generator |
+| **Tool** | Claude Code (Claude Opus 5.5) |
+| **Input given to AI** | Brief Parts 3–13, project code; no secrets (`.env` values never read: only "set / placeholder" was checked) |
+| **Prompt** | "Read these word files and try to complete it" |
+| **AI output** | **Pages:** BasePage reworked to the brief (navigateTo, getPageTitle, getCurrentURL, takeScreenshot; private readonly locators), new GitHubHomePage, SearchResultsPage, ProfilePage, extended RepositoryPage. **Services:** BaseApiService, GitHubUserService, GitHubRepositoryService (guarded delete), GitHubApi. **Utils:** ScreenshotUtil, DataUtil, ApiUtil. **Fixtures:** API fixtures and `testRepository` (create + guaranteed cleanup). **Data:** `testdata/uiData.json`, `apiData.json`, `negativeApiData.json`. **Tests:** 8 UI, 12 API, 2 integrated, 1 cleanup sweep. **Config:** projects per layer, traces off where tokens or cookies flow, scripts per Part 12. **CI:** `.github/workflows/playwright.yml` |
+| **Accepted suggestions** | — (author decisions pending) |
+| **Rejected suggestions** | — |
+| **Reason** | — |
+| **Final implementation** | `src/`, `tests/`, `testdata/`, `playwright.config.ts`, `.github/workflows/playwright.yml` |
+| **Responsible AI consideration** | Every locator and expected value checked live first. The invalid token in test data is a made-up, non-secret string. Repositories are only created under your own account and deleted by guarded cleanup. API logs never include headers. Traces are off wherever tokens or cookies flow |
+| **Review (human)** | Pending: read the code you will have to explain in the viva |
+| **Validation** | `npm run typecheck` passes. **24 of 24** non-token tests pass (UI ×3 browsers, API, integrated). Token tests fail as designed with "Missing environment variable GITHUB_TOKEN" until you set it. Workflow YAML parsed; its run script passes `bash -n` |
+| **Decision** | Pending |
+| **Evidence** | `docs/evidence/capstone-run-report.png`; commits on `main` |
+| **Status** | Validated (non-token part) |
+
+### AI-012 — Independent Framework Advisor and CI Reviewer review
+
+| Field | Detail |
+|---|---|
+| **Date** | 2026-12-08 |
+| **Phase** | P7 Review with AI · P8 CI |
+| **AI role** | Framework Advisor + CI Reviewer |
+| **Tool** | Separate Claude reviewer agent, given the code only, not the author's reasoning |
+| **Input given to AI** | Framework code and workflow (`.env` excluded) |
+| **Prompt** | Brief Part 14 prompts, word for word: "Act as a Senior Automation Architect. Review my Playwright UI framework, API Service Layer, configuration, test data and utility structure. Suggest: High-Priority, Medium-Priority, Future Enhancements, Security Risks, Unnecessary Complexity. Do not overengineer." **and** "Review the GitHub Actions workflow. Check: Security, Secret Handling, Dependency Installation, Playwright Browser Installation, Test Execution, Report Upload, Failure Handling, Maintainability." |
+| **AI output** | 12 framework findings (A1–A12) + 10 CI findings (B1–B10), 3 strengths each |
+| **Accepted suggestions** | **A1** `.env` overrides shell variables · **A3** traces off for signed-in tests (cookies) · **A4** escape data in regexes · **A7** wrong tsconfig folder · **A8** one shared `GitHubError` type · **A9** encode path segments · **A10** meaningless `>= 0` assertion replaced · **B1** token only in test steps, not `npm ci` · **B6** unique artifact name per attempt · **B8** type-check before browser install · removed unused `env.has`; derived the name pattern from the prefix |
+| **Accepted with changes** | **A2** password + 2FA seed in one file: documented "prefer `auth:manual`; automated login only with a test account" (code kept) · **A5** >100 repos: added `affiliation=owner` (full pagination left as a known limitation) · **A6 + B5** orphaned repos: a `cleanup` project + CI sweep step (repos older than 15 min only), and push runs are no longer cancelled · **A12** rate limit: `publicGithubApi` sends the token when available; new `anonymousGithubApi` for no-auth tests · **B2/B3/B4** PRs skip `@cleanup`; runs without the secret skip `@auth` with a warning |
+| **Rejected suggestions** | Remove `getPageTitle`/`getCurrentURL` (the brief asks for them) · don't save screenshots to `/screenshots` (the brief's ScreenshotUtil builds paths) · A11 merge UI/API capstone data (different casing per channel is clearer) · B2 protected environment (single-owner private repo; overkill) · B6 pin actions to SHAs + Dependabot (Playwright's own template uses tags; overkill here) · B7 fixed Node version (`lts/*` matches the template) · B9 `vars.GITHUB_USERNAME` · B10 job summary (optional) |
+| **Reason** | Each finding was checked against the code first. Accepted where it fixed a real defect or a security gap; rejected where it conflicted with the brief or added setup without solving a real problem ("do not overengineer") |
+| **Final implementation** | Changes in `src/config/env.ts`, `src/pages/*`, `src/services/*`, `src/fixtures/customFixtures.ts`, `playwright.config.ts`, `tests/cleanup/`, `.github/workflows/playwright.yml`, `README.md` |
+| **Responsible AI consideration** | Most accepted items are security fixes: token exposure to dependency scripts, cookies in traces, orphaned public repositories |
+| **Review (human)** | Pending: confirm the accept/reject decisions |
+| **Validation** | After the changes: type-check passes; 24 of 24 non-token tests pass; workflow YAML valid |
+| **Decision** | Accepted with changes (pending confirmation) |
+| **Evidence** | This entry; commit history |
+| **Status** | Reviewed |
+
+### AI-013 — Debugging: repository page timeout (2026-12-07)
+
+| Field | Detail |
+|---|---|
+| **Date** | 2026-12-07 (recorded 2026-12-08) |
+| **Phase** | P4 UI Automation |
+| **AI role** | Debugging Assistant |
+| **Tool** | Claude Code (Claude Opus 5.5) |
+| **Input given to AI** | Failure: `page.goto: Timeout 30000ms exceeded … navigating to "https://github.com/microsoft/playwright", waiting until "load"` |
+| **Prompt** | (During AI-007.) Brief Part 14 style: likely root cause, evidence, debugging steps, safe resolution, prevention |
+| **AI output** | **Root cause:** GitHub's repository page keeps loading assets, so the `load` event comes late or never within 30 s, although the content is usable much earlier. **Evidence:** the same navigation succeeded at once with `waitUntil: 'domcontentloaded'`, and the elements were found. **Resolution:** `BasePage.navigateTo` waits for `domcontentloaded`; assertions use Playwright's built-in waiting. **Prevention:** one central navigation method in BasePage |
+| **Accepted suggestions** | `domcontentloaded` + web-first assertions |
+| **Rejected suggestions** | Raising the navigation timeout (it would hide the cause and slow every test) |
+| **Reason** | Fixes the cause, not the symptom |
+| **Final implementation** | `src/pages/BasePage.ts` → `navigateTo()` |
+| **Responsible AI consideration** | The first possible cause wasn't assumed: checked by re-running with the other wait strategy |
+| **Review (human)** | Pending |
+| **Validation** | All repository-page tests pass in 3 browsers; repeat runs show no flakiness |
+| **Decision** | Accepted as-is (pending confirmation) |
+| **Evidence** | `src/pages/BasePage.ts` |
+| **Status** | Validated |
+
 <!-- Add new entries below, newest last. -->
 
 ---
@@ -134,6 +364,11 @@ Your strongest viva evidence. List every case where you caught and fixed an AI m
 | **Review (human)** | <what you checked: correctness, locators, assertions, security, fit with framework design> |
 | **Validation** | <how you proved it works: test run command + result, CI run link, manual check> |
 | **Decision** | Accepted as-is / Accepted with changes / Rejected |
+| **Accepted suggestions** | <which AI suggestions were used> |
+| **Rejected suggestions** | <which were not used> |
+| **Reason** | <why accepted / rejected> |
+| **Final implementation** | <what ended up in the project> |
+| **Responsible AI consideration** | <secrets, permissions, privacy, destructive actions, invented requirements> |
 | **Changes made by me** | <what you changed and why; if rejected, why> |
 | **Evidence** | <file paths, commit SHA, CI run URL, screenshot in docs/ai-usage/evidence/> |
 | **Status** | Pending / Reviewed / Validated / Used |

@@ -1,47 +1,31 @@
 # Responsible AI Checklist
 
-**Project:** Playwright + TypeScript Framework for GitHub UI/API Automation
-Tick an item only when it is true, and point to the proof. Recheck it before each submission or demo.
+**Project:** AIQE Capstone: GitHub UI + API automation (Playwright + TypeScript)
+**Items:** brief Part 16, plus the Quick Start Guide security rules.
 
-## 1. Secrets and access
+The *Evidence* column was prepared with AI help on 2026-12-08 and checked against the repository. **Confirmed by me** must be ticked by you, after checking each item yourself, before submission. The brief says "final responsibility remained with the participant".
 
-| # | Check | Done | Evidence |
-|---|---|---|---|
-| 1.1 | No GitHub personal access token or `.env` value was pasted into any AI tool | ☐ | All prompts in `AI_USAGE_LOG.md` show `<REDACTED>` where needed |
-| 1.2 | `.env` is listed in `.gitignore` and was never committed | ☐ | `.gitignore`; `git log --all -- .env` returns nothing |
-| 1.3 | A `.env.example` with placeholder values only is committed | ☐ | `.env.example` |
-| 1.4 | CI reads the token from GitHub Actions secrets, not from the code | ☐ | `.github/workflows/*.yml` uses `${{ secrets.… }}` |
-| 1.5 | The token has the smallest scope needed (e.g. `repo` only for create/delete) | ☐ | Token settings screenshot (with the token value hidden) |
-| 1.6 | Test reports and screenshots don't expose tokens or private data | ☐ | Checked the report output |
+| # | Check (brief Part 16) | Evidence | AI-checked status | Confirmed by me |
+|---|---|---|---|---|
+| 1 | **No token was shared with AI** | AI usage log prompts contain no token. The fine-grained token was entered only in the terminal (`gh auth login --with-token`). The AI refused to read the clipboard contents and checked only the token *type* (AI-002) | ✅ No token in this conversation or the files. ⚠️ A **password** was pasted into chat once (AI-002): it was not used, and changing it was advised | ☐ (also confirm the password was changed) |
+| 2 | **No token was committed** | `.gitignore` excludes `.env`, `.env.*`, `playwright/.auth/`, `screenshots/*`. Only `.env.example` (placeholders) is tracked. `git check-ignore .env` matches | ✅ Checked before each commit with `git status` / `git ls-files` | ☐ |
+| 3 | **AI-generated code was reviewed** | Two independent AI reviews (AI-008, AI-012) plus author checks. Every finding has an accept/modify/reject decision. `npm run typecheck` (strict) passes | ✅ AI-side review done. ☐ Your own read-through still needed | ☐ |
+| 4 | **AI-generated assertions were validated** | Every locator and expected value was first checked on live github.com / api.github.com (e.g. 401 messages, 404 body, private-repo 404). Tests pass in 3 browsers; repeat runs show no flakiness | ✅ 24 of 24 non-token tests pass (2026-12-08) | ☐ |
+| 5 | **AI did not invent unsupported requirements** | Requirement review separates Facts (with source) / Assumptions / Questions / Recommendations. Every scenario traces to a spec requirement ID | ✅ | ☐ |
+| 6 | **Assumptions were documented** | [REQUIREMENT_REVIEW.md §5.2](../REQUIREMENT_REVIEW.md) (A1–A5), open questions Q1–Q4 | ✅ | ☐ |
+| 7 | **Suggested permissions were minimized** | Push token limited to 1 repo (Contents + Workflows). Test token: own account only, Administration only if create/delete is used. The browser OAuth login was rejected because it granted organization access (AI-002). CI `permissions: contents: read`; token only in test steps | ✅ | ☐ |
+| 8 | **Sensitive data removed from logs and reports** | API log = method/path/status only. Traces off for `api`, `integrated`, `ui-authenticated`. Screenshots git-ignored | ✅ Configured. ☐ Look at one HTML report before sharing it | ☐ |
+| 9 | **Destructive actions were controlled** | Only `aiqe-capstone-<14 digits>-<4 chars>` repos owned by `GITHUB_USERNAME` can be deleted (`deleteTestRepository` guard). Deletion happens in fixture teardown; the sweep only removes repos older than 15 min; PR runs never create or delete | ✅ | ☐ |
+| 10 | **Final responsibility remained with the participant** | All AI decisions marked "proposed" until you confirm (log "Decision" fields; challenge "My decision" column) | ☐ Your sign-off | ☐ |
+| 11 | **Generate → Review → Validate → Use was followed** | Each log entry shows prompt → output → review → validation → decision. Log §3.3 lists AI mistakes that were caught | ✅ | ☐ |
 
-## 2. Review of AI-generated code (HITL)
-
-| # | Check | Done | Evidence |
-|---|---|---|---|
-| 2.1 | Every AI-generated file was read line by line before committing | ☐ | Log entries marked "Reviewed" |
-| 2.2 | Locators were checked against the live GitHub DOM, not taken on trust | ☐ | |
-| 2.3 | Assertions are meaningful (status codes, fields, business data), not just "not null" | ☐ | |
-| 2.4 | No hard-coded waits, credentials or URLs; config comes from `env.ts` | ☐ | |
-| 2.5 | AI-suggested dependencies were checked: they exist, are maintained and are needed | ☐ | `package.json` |
-| 2.6 | Code matches the framework design (POM, BasePage, service layer), not one-off scripts | ☐ | |
-
-## 3. Validation of AI-generated test scenarios
-
-| # | Check | Done | Evidence |
-|---|---|---|---|
-| 3.1 | Each AI-suggested scenario was compared against the requirement brief | ☐ | Requirement Review doc |
-| 3.2 | Negative cases (unsuccessful search, failed API request) are included and correct | ☐ | |
-| 3.3 | Expected results were confirmed by hand on github.com / api.github.com | ☐ | |
-| 3.4 | Tests pass locally and in CI, and were run more than once to check for flakiness | ☐ | Report / CI run link |
-
-## 4. Transparency
-
-| # | Check | Done | Evidence |
-|---|---|---|---|
-| 4.1 | All AI usage is recorded in `AI_USAGE_LOG.md` | ☐ | |
-| 4.2 | Cases where AI was wrong are documented (log section 3.3) | ☐ | |
-| 4.3 | The README has an "AI-Assisted Development" section linking to this folder | ☐ | |
-| 4.4 | I can explain every line of the framework without AI help (viva readiness) | ☐ | |
-| 4.5 | Test repositories created during runs are deleted (cleanup in the combined scenario) | ☐ | |
+## Quick Start Guide security rules
+| Never… | Status |
+|---|---|
+| Share PAT in chat | ✅ Not shared |
+| Commit `.env` / tokens | ✅ Ignored; checked before commit |
+| Store passwords in code | ✅ Only in local `.env` (optional); the README recommends manual login instead |
+| Paste tokens into screenshots | ✅ No screenshot shows a token; token pages were screenshotted only with the value hidden |
+| Upload credentials to public repositories | ✅ Repository is private; no credentials in it |
 
 **Signed off by:** ____________________  **Date:** ____________
