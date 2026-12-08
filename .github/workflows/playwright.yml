@@ -1,0 +1,94 @@
+name: Playwright Tests
+
+on:
+  # Manual run from the Actions tab, with a choice of test suite.
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: 'Which tests to run'
+        type: choice
+        default: capstone
+        options: [capstone, ui, api, integrated, smoke]
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Least privilege: the workflow only needs to read the code.
+permissions:
+  contents: read
+
+# Only pull-request runs are cancelled by a newer commit. Push runs always finish,
+# so a test is never killed before its fixture deletes the repository it created.
+concurrency:
+  group: playwright-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Playwright (${{ inputs.suite || 'capstone' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: true
+      GITHUB_UI_BASE_URL: https://github.com
+      GITHUB_API_BASE_URL: https://api.github.com
+      # Owner and repository name come from the run itself: nothing to configure.
+      GITHUB_USERNAME: ${{ github.repository_owner }}
+      GITHUB_TEST_REPOSITORY: ${{ github.event.repository.name }}
+      # Only a true/false flag here. The token itself is given to the test steps alone (not to npm ci).
+      HAS_TOKEN: ${{ secrets.CAPSTONE_GITHUB_TOKEN != '' }}
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+
+      # Signed-in UI tests (ui-authenticated) are not run in CI: they need a personal
+      # browser session, which must never be stored in the repository.
+      - name: Run Playwright tests
+        env:
+          # Repository secret (Settings > Secrets and variables > Actions). Secret names cannot
+          # start with GITHUB_, hence CAPSTONE_GITHUB_TOKEN. GitHub masks it in logs.
+          GITHUB_TOKEN: ${{ secrets.CAPSTONE_GITHUB_TOKEN }}
+          SUITE: ${{ inputs.suite || 'capstone' }}   # passed via env, never pasted into the script
+          EVENT: ${{ github.event_name }}
+        run: |
+          ARGS=()
+          if [ "$HAS_TOKEN" != "true" ]; then
+            echo "::warning::CAPSTONE_GITHUB_TOKEN secret is not set: skipping tests tagged @auth."
+            ARGS+=(--grep-invert @auth)
+          elif [ "$EVENT" = "pull_request" ]; then
+            echo "Pull request: skipping tests tagged @cleanup (they create and delete repositories)."
+            ARGS+=(--grep-invert @cleanup)
+          fi
+          npm run "test:$SUITE" -- "${ARGS[@]}"
+
+      - name: Upload HTML report
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-${{ github.run_number }}-${{ github.run_attempt }}
+          path: playwright-report/
+          retention-days: 14
+
+      # Safety net: delete aiqe-capstone-* repositories left by an earlier interrupted run.
+      - name: Sweep leftover test repositories
+        if: ${{ always() && env.HAS_TOKEN == 'true' && github.event_name != 'pull_request' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.CAPSTONE_GITHUB_TOKEN }}
+        run: npm run cleanup:test-repos -- --reporter=list
