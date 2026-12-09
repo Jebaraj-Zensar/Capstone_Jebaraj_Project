@@ -360,7 +360,7 @@ Your strongest viva evidence. List every case where you caught and fixed an AI m
 | **Final implementation** | `.github/workflows/playwright.yml`; `CAPSTONE_GITHUB_TOKEN` repository secret; `docs/REQUIREMENT_REVIEW.md` §5.3 |
 | **Responsible AI consideration** | The AI tried to set the repository secret itself by piping the token from `.env`; Claude Code's safety check **blocked** that action. I ran the command myself instead, so the secret was set by me, and its value was never displayed. A local check confirmed no token or session cookie in the HTML report |
 | **Review (human)** | Checked the token settings on the GitHub page before generating it (owner = my account, not the organisation) |
-| **Validation** | Local: 20 of 20 (API, integrated, cleanup, Chromium UI) and 4 of 4 signed-in UI tests passed. CI: see the README |
+| **Validation** | Local: 20 of 20 (API, integrated, cleanup, Chromium UI) and 4 of 4 signed-in UI tests passed. **CI run 48247473379: success, 29 passed in 1.1 min** with the token tests included; 2 test repositories created and deleted; sweep found 0 leftovers. Run: https://github.com/krishnamachary-nt-sundar/AIQE_Capstone_B6_20261202/actions/runs/48247473379 |
 | **Decision** | Accepted as-is |
 | **Changes made by me** | Created the token and set the secret myself |
 | **Evidence** | Test run output; `gh secret list` shows `CAPSTONE_GITHUB_TOKEN`; commit history |
