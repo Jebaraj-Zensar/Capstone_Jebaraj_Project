@@ -55,7 +55,9 @@ jobs:
       - name: Type-check
         run: npm run typecheck
 
+      # Normally about 1 minute. The limit stops a stuck download from holding the whole job.
       - name: Install Playwright browsers
+        timeout-minutes: 10
         run: npx playwright install --with-deps
 
       # Signed-in UI tests (ui-authenticated) are not run in CI: they need a personal

@@ -167,17 +167,17 @@ Three extra fixtures, each used in a real test (`settingsPage` in the logged-in 
 
 **Findings and decisions**
 
-Each finding was checked against the code, and where possible against live GitHub, before deciding. The decisions below are **AI-proposed**: please confirm or change them in the "My decision" column, since that judgment is yours.
+Each finding was checked against the code, and where possible against live GitHub, before deciding. The decisions below were **AI-proposed** and confirmed by me on 2026-12-09 in the "My decision" column.
 
 | # | Level | Finding | Checked? | Proposed | What was done / why | My decision |
 |---|---|---|---|---|---|---|
-| 1 | Important | `LoginPage.login`: `waitForLoadState` after clicking Sign in returns at once, so the 2FA / device-check branches may be skipped and the test times out with a confusing error | ✅ Real: the current page is already loaded | **ACCEPT** | Replaced with `waitForURL` (leave `/login` and `/session`), with a clear error if still on the form (wrong credentials or CAPTCHA). The 2FA branch now waits for the code field or the "authenticator app" link | ☐ |
-| 2 | Important | Settings test used raw `page.goto` plus `dashboardPage` to assert on the settings page, which is misleading | ✅ Real | **MODIFY** | The reviewer's first option (`dashboardPage.open('/settings/profile')`) wouldn't work because of finding 6. Used its second option instead: a small `SettingsPage` and `settingsPage` fixture | ☐ |
-| 3 | Important | The About-description locator uses `following-sibling::p[1]`, which is brittle | ✅ **Suggested fix was wrong**: the proposed `.BorderGrid-cell` locator matched **0 elements** on live github.com (tested on `microsoft/playwright` and `octocat/Hello-World`); the current locator matched 1 on both | **REJECT** | Kept the current locator. The risk of a GitHub markup change is real but accepted, and a failure would be loud, not silent | ☐ |
-| 4 | Optional | A failing test attaches no screenshot or trace (manual screenshots run only at the end; traces only on retry, and there are no local retries) | ✅ Real | **ACCEPT** | `screenshot: 'only-on-failure'`, `trace: 'retain-on-failure'` in `playwright.config.ts`. A config change only, no code | ☐ |
-| 5 | Optional | The `loginPage` fixture isn't used by any spec | ✅ True | **REJECT** (removal) | The challenge requires a LoginPage fixture, and it costs nothing because fixtures are lazy. Kept for future negative-login tests | ☐ |
-| 6 | Optional | `DashboardPage.open()` / `LoginPage.open()` override `BasePage.open(path)` without the path, so `open('/x')` quietly goes elsewhere | ✅ Real (the same problem came up while refactoring) | **ACCEPT** | `DashboardPage` no longer overrides it; `LoginPage.open(path = '/login')` and `SettingsPage.open(path = '/settings/profile')` keep the parameter | ☐ |
-| 7 | Optional | `data.repository as ExpectedRepository` hides JSON typos; use `satisfies` | ✅ Checked | **REJECT** | `satisfies` doesn't compile on a JSON import (`"Public"` is typed as `string`). A typo such as `"public"` would make `toHaveText` fail loudly, so nothing is silently hidden | ☐ |
+| 1 | Important | `LoginPage.login`: `waitForLoadState` after clicking Sign in returns at once, so the 2FA / device-check branches may be skipped and the test times out with a confusing error | ✅ Real: the current page is already loaded | **ACCEPT** | Replaced with `waitForURL` (leave `/login` and `/session`), with a clear error if still on the form (wrong credentials or CAPTCHA). The 2FA branch now waits for the code field or the "authenticator app" link | ✅ Agree: ACCEPT |
+| 2 | Important | Settings test used raw `page.goto` plus `dashboardPage` to assert on the settings page, which is misleading | ✅ Real | **MODIFY** | The reviewer's first option (`dashboardPage.open('/settings/profile')`) wouldn't work because of finding 6. Used its second option instead: a small `SettingsPage` and `settingsPage` fixture | ✅ Agree: MODIFY |
+| 3 | Important | The About-description locator uses `following-sibling::p[1]`, which is brittle | ✅ **Suggested fix was wrong**: the proposed `.BorderGrid-cell` locator matched **0 elements** on live github.com (tested on `microsoft/playwright` and `octocat/Hello-World`); the current locator matched 1 on both | **REJECT** | Kept the current locator. The risk of a GitHub markup change is real but accepted, and a failure would be loud, not silent | ✅ Agree: REJECT |
+| 4 | Optional | A failing test attaches no screenshot or trace (manual screenshots run only at the end; traces only on retry, and there are no local retries) | ✅ Real | **ACCEPT** | `screenshot: 'only-on-failure'`, `trace: 'retain-on-failure'` in `playwright.config.ts`. A config change only, no code | ✅ Agree: ACCEPT |
+| 5 | Optional | The `loginPage` fixture isn't used by any spec | ✅ True | **REJECT** (removal) | The challenge requires a LoginPage fixture, and it costs nothing because fixtures are lazy. Kept for future negative-login tests | ✅ Agree: keep the fixture |
+| 6 | Optional | `DashboardPage.open()` / `LoginPage.open()` override `BasePage.open(path)` without the path, so `open('/x')` quietly goes elsewhere | ✅ Real (the same problem came up while refactoring) | **ACCEPT** | `DashboardPage` no longer overrides it; `LoginPage.open(path = '/login')` and `SettingsPage.open(path = '/settings/profile')` keep the parameter | ✅ Agree: ACCEPT |
+| 7 | Optional | `data.repository as ExpectedRepository` hides JSON typos; use `satisfies` | ✅ Checked | **REJECT** | `satisfies` doesn't compile on a JSON import (`"Public"` is typed as `string`). A typo such as `"public"` would make `toHaveText` fail loudly, so nothing is silently hidden | ✅ Agree: REJECT |
 
 **Result after the changes:** `npm run typecheck` passes, and the 9 anonymous tests still pass in all 3 browsers.
 
@@ -189,11 +189,11 @@ Each finding was checked against the code, and where possible against live GitHu
 
 | Suggested fixture | Problem solved | Needed? | Value | Complexity | AI suggestion | **My decision** |
 |---|---|---|---|---|---|---|
-| `githubApi` (API service layer built on Playwright's `request` with the token header) | API tests and the combined scenario need an authenticated client; avoids repeating base URL and headers | Yes: the capstone requires API automation | High | Low | Add when the API layer is built | ☐ |
-| `testRepository` (create a repo via API → give it to the test → delete it in teardown after `use()`) | The combined UI+API scenario must always clean up, even when the test fails | Yes: the combined scenario | High | Medium | Add with the combined scenario | ☐ |
-| `testData` fixture | Loading JSON | No: `import data from '...json'` is already one line | Low | Low | Don't add | ☐ |
-| Login as a worker-scoped fixture (instead of the setup project) | Logging in once | No: the setup project + `storageState` is the approach Playwright recommends and already works | Low | Medium | Don't add | ☐ |
-| Auto screenshot fixture | Screenshot after every test | No: the config option `screenshot: 'only-on-failure'` does this with no code | Low | Low | Use config instead | ☐ |
+| `githubApi` (API service layer built on Playwright's `request` with the token header) | API tests and the combined scenario need an authenticated client; avoids repeating base URL and headers | Yes: the capstone requires API automation | High | Low | Add when the API layer is built | ✅ Added (`githubApi` and related API fixtures) |
+| `testRepository` (create a repo via API → give it to the test → delete it in teardown after `use()`) | The combined UI+API scenario must always clean up, even when the test fails | Yes: the combined scenario | High | Medium | Add with the combined scenario | ✅ Added; cleanup verified (201 → 204) on 2026-12-09 |
+| `testData` fixture | Loading JSON | No: `import data from '...json'` is already one line | Low | Low | Don't add | ✅ Agree: not added |
+| Login as a worker-scoped fixture (instead of the setup project) | Logging in once | No: the setup project + `storageState` is the approach Playwright recommends and already works | Low | Medium | Don't add | ✅ Agree: not added |
+| Auto screenshot fixture | Screenshot after every test | No: the config option `screenshot: 'only-on-failure'` does this with no code | Low | Low | Use config instead | ✅ Agree: config option used |
 
 ---
 
