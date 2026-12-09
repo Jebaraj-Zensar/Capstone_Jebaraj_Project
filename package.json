@@ -14,7 +14,12 @@
     "test:capstone": "playwright test --project=ui-chromium --project=ui-firefox --project=ui-webkit --project=api --project=integrated",
     "test:smoke": "playwright test --grep @smoke",
     "test:negative": "playwright test --grep @negative",
-    "cleanup:test-repos": "playwright test --project=cleanup"
+    "cleanup:test-repos": "playwright test --project=cleanup",
+    "secrets:store": "sh scripts/secrets.sh store",
+    "secrets:check": "sh scripts/secrets.sh check",
+    "secrets:remove": "sh scripts/secrets.sh remove",
+    "auth:clear": "rm -f playwright/.auth/user.json && echo \"Saved browser session deleted.\"",
+    "clean": "find screenshots -type f ! -name .gitkeep -delete; rm -rf test-results playwright-report; echo \"Removed generated screenshots, test results and reports.\""
   },
   "repository": {
     "type": "git",

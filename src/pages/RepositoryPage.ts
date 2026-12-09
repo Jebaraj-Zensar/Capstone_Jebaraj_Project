@@ -64,6 +64,10 @@ export class RepositoryPage extends BasePage {
     }
   }
 
+  async verifyCodeTabExists(): Promise<void> {
+    await this.verifyNavigationTabs(['Code']);
+  }
+
   async verifyReadmeContains(text: string): Promise<void> {
     await expect(this.readme).toContainText(text);
   }

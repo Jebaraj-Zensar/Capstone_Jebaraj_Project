@@ -8,12 +8,18 @@
       "descriptionContains": "framework for Web Testing and Automation",
       "defaultBranch": "main"
     },
-    "expectedTabs": ["Code", "Issues", "Pull requests", "Actions"],
+    "expectedTabs": [
+      "Code",
+      "Issues",
+      "Pull requests",
+      "Actions"
+    ],
     "readmeContains": "Playwright",
     "noMatchTerm": "zzqxv-no-such-repo-8f3k2j9"
   },
   "profile": {
-    "username": "octocat"
+    "username": "octocat",
+    "repository": "Hello-World"
   },
   "invalidRepository": {
     "owner": "octocat",
@@ -23,5 +29,10 @@
     "visibility": "Private",
     "defaultBranch": "main",
     "readmeContains": "AIQE Capstone"
+  },
+  "repositoryDetails": {
+    "owner": "microsoft",
+    "name": "playwright",
+    "visibility": "Public"
   }
 }

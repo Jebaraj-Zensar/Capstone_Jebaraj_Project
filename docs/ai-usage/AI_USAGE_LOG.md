@@ -44,10 +44,10 @@ This log records each time AI was used on the capstone: what was asked, what cam
 |---|---|---|---|---|
 | P1 Analyze Requirements | 2 | 1 | 1 | 0 |
 | P2 Design Test Scenarios | 1 | 1 | 0 | 0 |
-| P3 Build Framework | 3 | 2 | 1 | 0 |
-| P4 UI Automation | 4 | 1 | 3 | 0 |
-| P5 API Automation | 2 | 0 | 2 | 0 |
-| P6 Combined UI+API | 2 | 0 | 2 | 0 |
+| P3 Build Framework | 4 | 3 | 1 | 0 |
+| P4 UI Automation | 5 | 2 | 3 | 0 |
+| P5 API Automation | 3 | 1 | 2 | 0 |
+| P6 Combined UI+API | 3 | 1 | 2 | 0 |
 | P7 Review with AI | 2 | 0 | 2 | 0 |
 | P8 CI (GitHub Actions) | 2 | 1 | 1 | 0 |
 | P9 Documentation | 1 | 0 | 1 | 0 |
@@ -58,8 +58,8 @@ This log records each time AI was used on the capstone: what was asked, what cam
 | AI role | Used? | Entry IDs |
 |---|---|---|
 | Requirement Reviewer | ☑ | AI-005, AI-009 |
-| Test Designer | ☑ | AI-010 |
-| Code Generator | ☑ | AI-003, AI-004, AI-006, AI-007, AI-011 |
+| Test Designer | ☑ | AI-010, AI-015 |
+| Code Generator | ☑ | AI-003, AI-004, AI-006, AI-007, AI-011, AI-015 |
 | Code Reviewer | ☑ | AI-008 |
 | CI Reviewer | ☑ | AI-012 |
 | Framework Advisor | ☑ | AI-001, AI-002, AI-006, AI-007, AI-012, AI-014 |
@@ -109,7 +109,7 @@ Your strongest viva evidence. List every case where you caught and fixed an AI m
 | Field | Detail |
 |---|---|
 | **Date** | 2026-12-03 |
-| **Phase** | P3 Build Framework | 3 | 2 | 1 | 0 |
+| **Phase** | P3 Build Framework | 4 | 3 | 1 | 0 |
 | **AI role** | Framework Advisor |
 | **Tool** | Claude Code (Claude Opus 5.5) |
 | **Input given to AI** | Project folder (brief + `docs/ai-usage/`); no secrets |
@@ -128,7 +128,7 @@ Your strongest viva evidence. List every case where you caught and fixed an AI m
 | Field | Detail |
 |---|---|
 | **Date** | 2026-12-03 |
-| **Phase** | P3 Build Framework | 3 | 2 | 1 | 0 |
+| **Phase** | P3 Build Framework | 4 | 3 | 1 | 0 |
 | **AI role** | Code Generator |
 | **Tool** | Claude Code (Claude Opus 5.5) |
 | **Input given to AI** | Project folder; no secrets |
@@ -164,7 +164,7 @@ Your strongest viva evidence. List every case where you caught and fixed an AI m
 | Field | Detail |
 |---|---|
 | **Date** | 2026-12-03 |
-| **Phase** | P3 Build Framework | 3 | 2 | 1 | 0 |
+| **Phase** | P3 Build Framework | 4 | 3 | 1 | 0 |
 | **AI role** | Requirement Reviewer |
 | **Tool** | Claude Code (Claude Opus 5.5) |
 | **Input given to AI** | The "GitHub Quick Start Guide" text (no secrets) |
@@ -182,7 +182,7 @@ Your strongest viva evidence. List every case where you caught and fixed an AI m
 | Field | Detail |
 |---|---|
 | **Date** | 2026-12-03 |
-| **Phase** | P4 UI Automation | 4 | 1 | 3 | 0 |
+| **Phase** | P4 UI Automation | 5 | 2 | 3 | 0 |
 | **AI role** | Code Generator + Framework Advisor |
 | **Tool** | Claude Code (Claude Opus 5.5) |
 | **Input given to AI** | Project files; no credentials (password and token were **not** given to the AI) |
@@ -201,7 +201,7 @@ Your strongest viva evidence. List every case where you caught and fixed an AI m
 | Field | Detail |
 |---|---|
 | **Date** | 2026-12-07 |
-| **Phase** | P4 UI Automation | 4 | 1 | 3 | 0 |
+| **Phase** | P4 UI Automation | 5 | 2 | 3 | 0 |
 | **AI role** | Code Generator + Framework Advisor |
 | **Tool** | Claude Code (Claude Opus 5.5) |
 | **Input given to AI** | The "Hands-on Challenge: Custom Fixtures Framework Enhancement" brief (pasted); project files; no secrets |
@@ -326,7 +326,7 @@ Your strongest viva evidence. List every case where you caught and fixed an AI m
 | Field | Detail |
 |---|---|
 | **Date** | 2026-12-07 (recorded 2026-12-08) |
-| **Phase** | P4 UI Automation | 4 | 1 | 3 | 0 |
+| **Phase** | P4 UI Automation | 5 | 2 | 3 | 0 |
 | **AI role** | Debugging Assistant |
 | **Tool** | Claude Code (Claude Opus 5.5) |
 | **Input given to AI** | Failure: `page.goto: Timeout 30000ms exceeded … navigating to "https://github.com/microsoft/playwright", waiting until "load"` |
@@ -366,6 +366,29 @@ Your strongest viva evidence. List every case where you caught and fixed an AI m
 | **Evidence** | Test run output; `gh secret list` shows `CAPSTONE_GITHUB_TOKEN`; commit history |
 | **Status** | Used |
 
+### AI-015 — Add the trainer's scenario list; keep secrets encrypted; remove generated files
+
+| Field | Detail |
+|---|---|
+| **Date** | 2026-12-09 |
+| **Phase** | P4 UI · P5 API · P6 Combined · P3 Build Framework |
+| **AI role** | Test Designer + Code Generator |
+| **Tool** | Claude Code (Claude Opus 5.5) |
+| **Input given to AI** | The scenario list (UI, API, E2E) pasted into chat; project code. No secrets |
+| **Prompt** | "Keep the keys encripted and also try to remove unwanted files" and, with the pasted scenario list, "do it do these?" |
+| **AI output** | **Gap analysis** of the list against the existing tests, then: UI-10 open a repository directly + Code tab; UI-11 profile → Repositories tab → `Hello-World` → URL; UI-01 result count > 0; UI-03 now types into the search box and checks the search URL and "0 results"; API-13 `GET /repositories`; INT-01 rewritten as 4 named steps with a `created` flag (true → false), deletion as a test step and a 404 check afterwards. **Secrets:** `env.ts` reads `GITHUB_TOKEN` / `GITHUB_PASSWORD` / `GITHUB_TOTP_SECRET` from the macOS Keychain when they are not in `.env`; `scripts/secrets.sh` (store/check/remove, value never shown). **Clean-up:** deleted 28 MB of generated screenshots and old reports; `npm run clean` and `npm run auth:clear`; VS Code hides `node_modules` |
+| **Accepted suggestions** | All of the above |
+| **Rejected suggestions** | Merging the `@types/node` `.d.ts` files (third-party package files; `npm ci` would restore them). Encrypting the saved browser session (Playwright must read it as plain text; it is git-ignored and can be deleted with `auth:clear`) |
+| **Reason** | Covers every item of the list without duplicating existing tests; the fixture keeps its safety-net delete so a failing step never leaves a repository behind |
+| **Final implementation** | `src/pages/SearchResultsPage.ts`, `ProfilePage.ts`, `RepositoryPage.ts`; `src/services/GitHubRepositoryService.ts`; `src/fixtures/customFixtures.ts`; `tests/ui/repositoryDetails.spec.ts` (new), `repositorySearch`, `profileValidation`, `negativeRepository`; `tests/api/repositoryApi.spec.ts`; `tests/integrated/createAndValidateRepository.spec.ts`; `src/config/env.ts`; `scripts/secrets.sh`; `package.json`; `.vscode/settings.json` |
+| **Responsible AI consideration** | Every new locator and expected value was checked on live GitHub first (throwaway script: search URL, "0 results" heading, profile → Hello-World, `/repositories` shape). Keychain lookups never print values or errors |
+| **Review (human)** | Gap analysis checked against the pasted list |
+| **Validation** | `npm run typecheck` passes. **36 of 36** passed (UI × 3 browsers, API, integrated); new UI tests repeated (16 of 16, Chromium + WebKit); cleanup sweep found 0 leftovers. E2E: POST 201 → UI → DELETE 204 → GET 404 |
+| **Decision** | Accepted as-is |
+| **Changes made by me** | — |
+| **Evidence** | Test run output; commit history |
+| **Status** | Used |
+
 <!-- Add new entries below, newest last. -->
 
 ---
@@ -396,22 +419,3 @@ Your strongest viva evidence. List every case where you caught and fixed an AI m
 | **Evidence** | <file paths, commit SHA, CI run URL, screenshot in docs/ai-usage/evidence/> |
 | **Status** | Pending / Reviewed / Validated / Used |
 ```
-
-### Suggested entries to plan for (so every phase and role is covered)
-
-Use the next free AI-0XX number when you log one; the numbers below are only placeholders.
-
-| Planned ID | Phase | AI role | Example prompt idea |
-|---|---|---|---|
-| AI-002 | P1 | Requirement Reviewer | Review the brief for gaps, ambiguities and testable acceptance criteria |
-| AI-003 | P2 | Test Designer | Design UI, API and combined scenarios with positive and negative cases |
-| AI-004 | P3 | Framework Advisor | Propose folder structure: POM, BasePage, service layer, env.ts, JSON data, utils |
-| AI-005 | P3 | Code Generator | Generate BasePage, env.ts, ScreenshotUtil, DataUtil |
-| AI-006 | P4 | Code Generator | Generate page objects and UI specs (search, profile, repo details) |
-| AI-007 | P5 | Code Generator | Generate the GitHub API service layer and API specs |
-| AI-008 | P6 | Code Generator | Create repo via API → verify in UI → delete via API |
-| AI-009 | P4–P6 | Debugging Assistant | Diagnose a flaky locator / 401 / rate-limit failure |
-| AI-010 | P7 | Code Reviewer | Review the whole framework for maintainability, assertions and secret handling |
-| AI-011 | P8 | Code Generator | Create the GitHub Actions workflow with report upload |
-| AI-012 | P9 | Code Generator | Draft the README; check it against the actual repo |
-| AI-013 | P10 | Requirement Reviewer | Mock viva questions on framework design and responsible AI |

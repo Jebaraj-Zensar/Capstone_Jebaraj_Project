@@ -1,4 +1,4 @@
-import { test } from '../../src/fixtures/customFixtures';
+import { test, expect } from '../../src/fixtures/customFixtures';
 import { env } from '../../src/config/env';
 import uiData from '../../testdata/uiData.json';
 
@@ -6,9 +6,15 @@ const { search, invalidRepository } = uiData;
 
 // UI Scenario 5: negative cases (FR-SRCH-01 no-result state, FR-REP-02, BR-03 / NFR-PRIV-01)
 test.describe('Negative repository scenarios', { tag: ['@ui', '@negative'] }, () => {
-  test('search with no matches shows the empty-results message', async ({ searchResultsPage }, testInfo) => {
-    await searchResultsPage.openRepositorySearch(search.noMatchTerm);
+  test('search for a non-existent repository lands on the search page with 0 results', async (
+    { homePage, searchResultsPage },
+    testInfo,
+  ) => {
+    await homePage.openHomePage();
+    await homePage.searchFor(search.noMatchTerm);
 
+    await searchResultsPage.verifyOnSearchPageFor(search.noMatchTerm);
+    expect(await searchResultsPage.getResultCount(), 'repository results').toBe(0);
     await searchResultsPage.verifyNoResults();
     await searchResultsPage.takeScreenshot(testInfo, 'no-results');
   });

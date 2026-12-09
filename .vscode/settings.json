@@ -1,0 +1,13 @@
+{
+  // Hide generated and downloaded folders from the Explorer and search (nothing is deleted).
+  "files.exclude": {
+    "**/node_modules": true,
+    "test-results": true,
+    "playwright-report": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "test-results": true,
+    "playwright-report": true
+  }
+}

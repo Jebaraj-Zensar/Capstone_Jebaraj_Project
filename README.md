@@ -39,8 +39,8 @@ A maintainable automation framework that tests **GitHub** through its web UI and
 |---|---|
 | Requirement analysis, assumptions and risks | [docs/REQUIREMENT_REVIEW.md](docs/REQUIREMENT_REVIEW.md) |
 | UI / API test design (traceable to requirement IDs) | [docs/TEST_SCENARIOS.md](docs/TEST_SCENARIOS.md) |
-| ≥3 automated UI scenarios, incl. negative | 8 UI tests: [tests/ui/](tests/ui/) |
-| ≥3 automated API scenarios, incl. negative | 12 API tests: [tests/api/](tests/api/) |
+| ≥3 automated UI scenarios, incl. negative | 10 UI tests: [tests/ui/](tests/ui/) |
+| ≥3 automated API scenarios, incl. negative | 13 API tests: [tests/api/](tests/api/) |
 | ≥1 integrated UI + API scenario | 2: [tests/integrated/](tests/integrated/) |
 | Page Object Model + BasePage | [src/pages/](src/pages/) |
 | API service layer | [src/services/](src/services/) |
@@ -85,7 +85,19 @@ cp .env.example .env      # then fill in your values (never commit .env)
 | `GITHUB_TOKEN` | tests tagged `@auth` | Fine-grained PAT, **your account only** (never the organization). Read tests: any permissions. Create/delete: **Administration: Read and write** |
 | `GITHUB_PASSWORD`, `GITHUB_TOTP_SECRET` | automated UI login only | Prefer `npm run auth:manual`. Keeping a password and a 2FA seed in one file weakens 2FA, so use the automated path only with a dedicated test account |
 
-`src/config/env.ts` reads these values and checks that the required ones are present. It stops with a clear message, e.g. *"Missing environment variable GITHUB_TOKEN. Set it in .env"*, and never prints values.
+`src/config/env.ts` reads these values and checks that the required ones are present. It stops with a clear message, e.g. *"Missing secret GITHUB_TOKEN…"*, and never prints values.
+
+### Keeping secrets encrypted
+`.env` is plain text. Store the secrets (`GITHUB_TOKEN`, and if used `GITHUB_PASSWORD`, `GITHUB_TOTP_SECRET`) **encrypted** instead:
+
+| Where | How | Storage |
+|---|---|---|
+| Your Mac | `npm run secrets:store -- GITHUB_TOKEN`, paste the value at the hidden prompt, then **delete that line from `.env`** | macOS Keychain (encrypted, unlocked by your login) |
+| GitHub Actions | Repository secret `CAPSTONE_GITHUB_TOKEN` | Encrypted by GitHub, masked in logs |
+
+`env.ts` looks in the environment / `.env` first and then in the Keychain (service `aiqe-capstone`). `npm run secrets:check` shows what is stored (never the values) and warns if a secret is still in `.env`; `npm run secrets:remove -- GITHUB_TOKEN` deletes it. On other systems, keep using `.env`.
+
+The saved browser session (`playwright/.auth/user.json`) holds login cookies in plain text, which Playwright needs to read. It is git-ignored; delete it with `npm run auth:clear` when you no longer need it.
 
 ## Test execution
 | Command | Runs |
@@ -100,6 +112,9 @@ cp .env.example .env      # then fill in your values (never commit .env)
 | `npm run cleanup:test-repos` | Deletes leftover `aiqe-capstone-*` repositories older than 15 min |
 | `npm run typecheck` | Strict TypeScript check |
 | `npm run report` | Opens the last HTML report |
+| `npm run secrets:store` / `secrets:check` / `secrets:remove` | Encrypted secrets in the macOS Keychain (see above) |
+| `npm run auth:clear` | Deletes the saved browser session |
+| `npm run clean` | Deletes generated screenshots, test results and reports |
 
 Without a token, add `-- --grep-invert @auth` to run everything that needs none.
 
@@ -113,13 +128,14 @@ Fixtures (src/fixtures)  build page objects / API services / test repository; cl
    ├── Page objects (src/pages)      locators (private readonly) + page actions; BasePage = shared behaviour
    ├── Services (src/services)       endpoints, auth, headers, logging; return APIResponse
    └── Utils (src/utils)             ScreenshotUtil, DataUtil, ApiUtil
-Config (src/config/env.ts) ← .env / CI secrets      Test data (testdata/*.json)
+Config (src/config/env.ts) ← .env / Keychain / CI secrets      Test data (testdata/*.json)
 ```
 
 ```
 .github/workflows/playwright.yml   CI
 Artifacts/                         Problem statement, requirements spec, guides
 docs/                              Requirement review, test scenarios, AI evidence, viva prep, challenge write-up
+scripts/secrets.sh                 Store / check / remove secrets in the macOS Keychain
 src/config/env.ts                  Configuration (validates, never prints secrets)
 src/fixtures/customFixtures.ts     Custom test object
 src/pages/                         BasePage, GitHubHomePage, SearchResultsPage, RepositoryPage, ProfilePage,
@@ -128,7 +144,7 @@ src/services/                      BaseApiService, GitHubUserService, GitHubRepo
 src/utils/                         ScreenshotUtil, DataUtil, ApiUtil
 testdata/                          uiData.json, apiData.json, negativeApiData.json
 tests/auth.setup.ts                Signs in once, saves the session (git-ignored)
-tests/ui/                          repositorySearch, profileValidation, negativeRepository
+tests/ui/                          repositorySearch, repositoryDetails, profileValidation, negativeRepository
 tests/ui/authenticated/            authenticatedNavigation (dashboard, settings, own repo)
 tests/api/                         userApi, repositoryApi
 tests/integrated/                  createAndValidateRepository, apiUiConsistency
@@ -168,7 +184,7 @@ The independent AI reviews were run by separate agents that saw the code but not
 
 ## Responsible AI precautions
 - No token or password is given to AI tools. A password shared by mistake early on was not used, and changing it was advised (log AI-002).
-- `.env`, the saved session and screenshots are git-ignored. Only `.env.example` is committed.
+- Secrets are kept encrypted: in the macOS Keychain locally and as an encrypted GitHub Actions secret in CI. `.env`, the saved session and screenshots are git-ignored. Only `.env.example` is committed.
 - Least-privilege tokens: one push token limited to this repository; one test token limited to your own account.
 - Deletion is guarded (name pattern + owner), and only repositories the tests created are deleted.
 - Every AI suggestion is checked before use. See the [Responsible AI checklist](docs/ai-usage/RESPONSIBLE_AI_CHECKLIST.md).

@@ -1,4 +1,4 @@
-import { test } from '../../src/fixtures/customFixtures';
+import { test, expect } from '../../src/fixtures/customFixtures';
 import uiData from '../../testdata/uiData.json';
 
 const { search } = uiData;
@@ -14,6 +14,8 @@ test.describe('Public repository search', { tag: ['@ui', '@smoke'] }, () => {
     await homePage.openHomePage();
     await homePage.searchFor(search.term);
 
+    await searchResultsPage.verifyOnSearchPageFor(search.term);
+    expect(await searchResultsPage.getResultCount(), 'matching repositories displayed').toBeGreaterThan(0);
     await searchResultsPage.verifyResultListed(fullName);
     await searchResultsPage.takeScreenshot(testInfo, 'search-results');
     await searchResultsPage.openResult(fullName);

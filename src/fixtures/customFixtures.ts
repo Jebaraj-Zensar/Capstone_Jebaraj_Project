@@ -1,4 +1,4 @@
-import { test as base, expect, APIRequestContext, PlaywrightWorkerArgs } from '@playwright/test';
+import { test as base, expect, APIRequestContext, APIResponse, PlaywrightWorkerArgs } from '@playwright/test';
 import { env } from '../config/env';
 import { LoginPage } from '../pages/LoginPage';
 import { DashboardPage } from '../pages/DashboardPage';
@@ -31,6 +31,10 @@ export interface TestRepository {
   description: string;
   createStatus: number;
   data?: GitHubRepository;
+  /** True while the repository exists: set when it is created, false once it is deleted. */
+  created: boolean;
+  /** Deletes the repository now (as a test step) and sets `created` to false on HTTP 204. */
+  delete(): Promise<APIResponse>;
 }
 
 type ApiFixtures = {
@@ -116,13 +120,28 @@ export const test = base.extend<PageFixtures & ApiFixtures>({
     const response = await githubApi.repositories.createRepository(name, { description, isPrivate: false, autoInit: true });
     const data = response.ok() ? await ApiUtil.parseJson<GitHubRepository>(response) : undefined;
 
-    await use({ owner, name, description, createStatus: response.status(), data });
+    const repository: TestRepository = {
+      owner,
+      name,
+      description,
+      createStatus: response.status(),
+      data,
+      created: response.status() === 201 && data !== undefined,
+      async delete() {
+        if (!data) throw new Error(`Cannot delete ${owner}/${name}: it was not created (HTTP ${response.status()}).`);
+        const deleted = await githubApi.repositories.deleteTestRepository(data.owner.login, data.name, owner);
+        if (deleted.status() === 204) repository.created = false;
+        console.log(`[CLEANUP] ${data.full_name} -> ${deleted.status() === 204 ? 'deleted' : `NOT deleted (HTTP ${deleted.status()})`}`);
+        return deleted;
+      },
+    };
 
-    // Teardown: runs after the test, pass or fail. Deletes only what this fixture created.
-    if (data) {
-      const deleted = await githubApi.repositories.deleteTestRepository(data.owner.login, data.name, owner);
-      console.log(`[CLEANUP] ${data.full_name} -> ${deleted.status() === 204 ? 'deleted' : `NOT deleted (HTTP ${deleted.status()})`}`);
-      expect(deleted.status(), `cleanup: delete ${data.full_name}`).toBe(204);
+    await use(repository);
+
+    // Teardown: runs after the test, pass or fail. Deletes the repository only if the test didn't already.
+    if (repository.created) {
+      const deleted = await repository.delete();
+      expect(deleted.status(), `cleanup: delete ${data!.full_name}`).toBe(204);
     }
   },
 });

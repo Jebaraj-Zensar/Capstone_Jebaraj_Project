@@ -26,6 +26,11 @@ export class GitHubRepositoryService extends BaseApiService {
     return this.get(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`);
   }
 
+  /** GET /repositories: all public repositories on GitHub, in the order they were created. `since` = last id seen. */
+  async listPublicRepositories(since?: number): Promise<APIResponse> {
+    return this.get('/repositories', since === undefined ? undefined : { since });
+  }
+
   /** GET /user/repos: repositories owned by the authenticated user (first page; most recently updated first). */
   async listRepositories(perPage = 100): Promise<APIResponse> {
     return this.get('/user/repos', { per_page: perPage, sort: 'updated', affiliation: 'owner' });

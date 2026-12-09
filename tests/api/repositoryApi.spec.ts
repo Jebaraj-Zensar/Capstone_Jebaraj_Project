@@ -47,6 +47,27 @@ test.describe('Repository API', { tag: '@api' }, () => {
     expect(repo.default_branch).toBe(apiData.capstoneRepository.defaultBranch);
   });
 
+  // List public repositories (FR-REP-02, API-PAGE-01)
+  test('GET /repositories lists public repositories', async ({ publicGithubApi }) => {
+    const response = await publicGithubApi.repositories.listPublicRepositories();
+
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('application/json');
+    const repos = await ApiUtil.parseJson<GitHubRepository[]>(response);
+    expect(Array.isArray(repos), 'body is an array').toBe(true);
+    expect(repos.length).toBeGreaterThan(0);
+    for (const repo of repos) {
+      expect(repo, 'each entry has id, name, full_name, owner and html_url').toMatchObject({
+        id: expect.any(Number),
+        name: expect.any(String),
+        full_name: expect.any(String),
+        owner: { login: expect.any(String) },
+        html_url: expect.stringMatching(/^https:\/\/github\.com\//),
+      });
+      expect(repo.private, `${repo.full_name} is public`).toBe(false);
+    }
+  });
+
   // API Scenario 3 (FR-REP-02, API-PAGE-01)
   test('GET /user/repos lists the dedicated capstone repository', { tag: '@auth' }, async ({ githubApi }) => {
     const perPage = 100;
