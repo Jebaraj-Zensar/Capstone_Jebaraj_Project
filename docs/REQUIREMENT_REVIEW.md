@@ -75,17 +75,19 @@ The framework must be explainable in a demo and viva (brief Parts 22–24).
 |---|---|---|
 | A1 | Public reference data stays stable: `microsoft/playwright` (default branch `main`, the description text) and user `octocat` | Assertions fail. Data lives only in `testdata/*.json`, so a change is a one-line fix |
 | A2 | A brand-new public repository appears in the UI within ~45 s | The integrated test fails. It retries for 45 s |
-| A3 | Creating and deleting a short-lived **public** test repository under your own account is acceptable to the programme | If not, use the alternative integrated scenario (API vs UI comparison of an existing repository) |
+| A3 | Creating and deleting a short-lived **public** test repository under your own account is acceptable to the programme (**confirmed by the trainer, Q2**) | If not, use the alternative integrated scenario (API vs UI comparison of an existing repository) |
 | A4 | The API version `2022-11-28` stays supported | Requests may need a newer `X-GitHub-Api-Version` |
 | A5 | UI labels and layout can change while the behaviour stays the same (Spec §4) | Locators may need updating. They are kept in page classes only |
 
 ### 5.3 Questions for the trainer / product owner
-| # | Question |
-|---|---|
-| Q1 | Do the signed-in UI tests need to run in CI, or is a local run plus evidence enough? (A session can't be stored in the repo safely) |
-| Q2 | May a temporary **public** repository be created, or must test repositories be private? |
-| Q3 | Are config names `GITHUB_USERNAME` / `GITHUB_TEST_REPOSITORY` (Quick Start Guide) acceptable instead of `GITHUB_USER_ID` / `GITHUB_TEST_REPO` (brief Part 8)? |
-| Q4 | Is `src/config/env.ts` acceptable instead of a root-level `config/env.ts` (brief Part 13 says "structure may be adjusted")? |
+Answered by the trainer on 2026-12-09.
+
+| # | Question | Trainer's answer | Effect on the project |
+|---|---|---|---|
+| Q1 | Do the signed-in UI tests need to run in CI, or is a local run plus evidence enough? (A session can't be stored in the repo safely) | A local run plus evidence is enough | No change. `ui-authenticated` runs locally after `npm run auth:manual`; CI skips it |
+| Q2 | May a temporary **public** repository be created, or must test repositories be private? | Either is acceptable | No change. Assumption A3 is confirmed |
+| Q3 | Are config names `GITHUB_USERNAME` / `GITHUB_TEST_REPOSITORY` (Quick Start Guide) acceptable instead of `GITHUB_USER_ID` / `GITHUB_TEST_REPO` (brief Part 8)? | Acceptable | No change |
+| Q4 | Is `src/config/env.ts` acceptable instead of a root-level `config/env.ts` (brief Part 13 says "structure may be adjusted")? | Acceptable | No change |
 
 ### 5.4 Recommendations
 | # | Recommendation |

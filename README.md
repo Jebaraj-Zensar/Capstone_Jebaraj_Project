@@ -179,7 +179,7 @@ The independent AI reviews were run by separate agents that saw the code but not
 - Anonymous API calls are limited to 60/hour per IP. Set `GITHUB_TOKEN` for heavy local runs.
 - `GET /user/repos` checks the first 100 owned repositories (no pagination yet).
 - The 2FA code field locator could not be checked without a 2FA login.
-- The integrated create test makes a **public** repository for up to a minute (confirm with your trainer, Requirement Review Q2).
+- The integrated create test makes a **public** repository for up to a minute (the trainer confirmed this is acceptable, Requirement Review Q2).
 
 ## Cleanup instructions
 - Normally nothing is needed: the `testRepository` fixture deletes what it creates, even when a test fails.
