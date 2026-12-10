@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Project** | AIQE Capstone B6: Playwright + TypeScript framework for GitHub UI and REST API |
-| **Sources** | [Capstone brief (detailed)](../Artifacts/CapstoneProject_GitHub_Detailed_SunilBansal.docx) · [GitHub Requirements Specification v1.0](../Artifacts/GitHub_Application_Requirements_Specification_UI_API.docx) · [Capstone summary](../Artifacts/CapstoneProject_GitHub_UI_API.docx) · [Quick Start Guide](../Artifacts/GitHub_QuickStartGuide.docx) |
+| **Sources** | Capstone brief (detailed) · GitHub Requirements Specification v1.0 · Capstone summary brief · GitHub Quick Start Guide (programme documents provided by the trainer; not stored in this repository) |
 | **Prepared** | 2026-12-08 |
 | **Prepared with** | AI as Requirement Reviewer (Claude), using the Part 1 prompt ("separate Facts, Assumptions, Questions, Recommendations; do not invent requirements"). See AI usage log AI-009 |
 | **Human review** | ☐ Pending. Read every row; anything marked *Assumption* or *Question* needs your confirmation |

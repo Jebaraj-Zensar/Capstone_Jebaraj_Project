@@ -17,7 +17,7 @@ A maintainable automation framework that tests **GitHub** through its web UI and
 | UI | https://github.com |
 | REST API | https://api.github.com |
 
-**Problem statement and requirements:** [Artifacts/](Artifacts/), including the detailed brief and the GitHub Requirements Specification v1.0.
+**Problem statement and requirements:** the programme's capstone brief and the GitHub Requirements Specification v1.0 (provided by the trainer; not stored in this repository). Requirement IDs used here come from that specification.
 
 ---
 
@@ -133,7 +133,6 @@ Config (src/config/env.ts) ← .env / Keychain / CI secrets      Test data (test
 
 ```
 .github/workflows/playwright.yml   CI
-Artifacts/                         Problem statement, requirements spec, guides
 docs/                              Requirement review, test scenarios, AI evidence, viva prep, challenge write-up
 scripts/secrets.sh                 Store / check / remove secrets in the macOS Keychain
 src/config/env.ts                  Configuration (validates, never prints secrets)

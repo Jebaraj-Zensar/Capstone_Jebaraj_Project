@@ -16,6 +16,7 @@
     "test:negative": "playwright test --grep @negative",
     "cleanup:test-repos": "playwright test --project=cleanup",
     "secrets:store": "sh scripts/secrets.sh store",
+    "secrets:import": "sh scripts/secrets.sh import",
     "secrets:check": "sh scripts/secrets.sh check",
     "secrets:remove": "sh scripts/secrets.sh remove",
     "auth:clear": "rm -f playwright/.auth/user.json && echo \"Saved browser session deleted.\"",

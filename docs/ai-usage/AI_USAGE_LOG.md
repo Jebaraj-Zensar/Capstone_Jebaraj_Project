@@ -156,7 +156,7 @@ Your strongest viva evidence. List every case where you caught and fixed an AI m
 | **Validation** | 2026-12-09: every relative link in `README.md` points to a file or folder that exists |
 | **Decision** | Accepted with changes |
 | **Changes made by me** | README rewritten to the detailed brief (Part 20) once it was available |
-| **Evidence** | `README.md`, `Artifacts/CapstoneProject_GitHub_UI_API.docx` |
+| **Evidence** | `README.md`. The `Artifacts/` folder was later removed from the repository at my request (2026-12-10); the Word files remain in the git history |
 | **Status** | Used |
 
 ### AI-005 — Check the project against the GitHub Quick Start Guide

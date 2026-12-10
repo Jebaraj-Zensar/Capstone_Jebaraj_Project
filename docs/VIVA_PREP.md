@@ -5,7 +5,7 @@ Answers are specific to **this** framework. Read each one and open the file it m
 ## Demo plan (about 12 minutes, brief Part 22)
 | # | Show | Say |
 |---|---|---|
-| 1 | `Artifacts/` → `docs/REQUIREMENT_REVIEW.md` | Scope, facts vs assumptions, the risks (token leak, wrong-repo deletion) and how they shaped the design |
+| 1 | Capstone brief + requirements spec → `docs/REQUIREMENT_REVIEW.md` | Scope, facts vs assumptions, the risks (token leak, wrong-repo deletion) and how they shaped the design |
 | 2 | `docs/TEST_SCENARIOS.md` coverage table | Why these scenarios; traceability to FR/API/BR IDs; what was deliberately not automated |
 | 3 | Folder tree (README) | Layers: tests → fixtures → pages / services / utils → config + testdata |
 | 4 | `tests/ui/repositorySearch.spec.ts` → `SearchResultsPage` / `RepositoryPage` | POM, private readonly locators, user-facing locators, no locators in tests |
