@@ -100,7 +100,7 @@ Answered by the trainer on 2026-12-09.
 ## 6. Risks
 | # | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|
-| RK1 | Token leaks (chat, commit, logs, report, trace) | Medium | High | `.env` git-ignored, `.env.example` only; API logs show method/path/status only; API/integrated traces off; CI secret masked; a password shared in chat early on was not used and its rotation was advised (AI-002) |
+| RK1 | Token leaks (chat, commit, logs, report, trace) | Medium | High | `.env` git-ignored, `.env.example` only; API logs show method/path/status only; API/integrated traces off; CI secret masked |
 | RK2 | Cleanup deletes the wrong repository | Low | **Critical** | `deleteTestRepository` refuses any name not matching `aiqe-capstone-<14 digits>-<4 chars>` or any owner other than `GITHUB_USERNAME` |
 | RK3 | Orphaned test repositories when a run is killed mid-test | Low | Low | Unique prefix makes them easy to find; manual cleanup steps in README |
 | RK4 | Rate limiting (60/h anonymous, secondary limits) | Medium | Medium | Token used in CI; 1 worker; retries |

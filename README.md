@@ -182,7 +182,7 @@ The independent AI reviews were run by separate agents that saw the code but not
 - [Custom fixtures challenge](docs/challenges/CUSTOM_FIXTURES.md): an AI review with accept/modify/reject decisions.
 
 ## Responsible AI precautions
-- No token or password is given to AI tools. A password shared by mistake early on was not used, and changing it was advised (log AI-002).
+- No token or password is given to AI tools.
 - Secrets are kept encrypted: in the macOS Keychain locally and as an encrypted GitHub Actions secret in CI. `.env`, the saved session and screenshots are git-ignored. Only `.env.example` is committed.
 - Least-privilege tokens: one push token limited to this repository; one test token limited to your own account.
 - Deletion is guarded (name pattern + owner), and only repositories the tests created are deleted.
