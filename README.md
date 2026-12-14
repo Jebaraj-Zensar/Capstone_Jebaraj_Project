@@ -81,6 +81,7 @@ cp .env.example .env      # then fill in your values (never commit .env)
 |---|---|---|
 | `GITHUB_UI_BASE_URL` / `GITHUB_API_BASE_URL` | all | Default to github.com / api.github.com |
 | `GITHUB_USERNAME` | auth, privacy, create tests | Your GitHub username |
+| `GITHUB_LOGIN_EMAIL` | automated UI login | Email or username accepted by GitHub's sign-in form |
 | `GITHUB_TEST_REPOSITORY` | capstone repo tests | `AIQE_Capstone_B6_Jebaraj` |
 | `GITHUB_TOKEN` | tests tagged `@auth` | Fine-grained PAT, **your account only** (never the organization). Read tests: any permissions. Create/delete: **Administration: Read and write** |
 | `GITHUB_PASSWORD`, `GITHUB_TOTP_SECRET` | automated UI login only | Prefer `npm run auth:manual`. Keeping a password and a 2FA seed in one file weakens 2FA, so use the automated path only with a dedicated test account |

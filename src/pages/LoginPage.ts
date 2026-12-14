@@ -27,9 +27,14 @@ export class LoginPage extends BasePage {
    * Fails with a clear message when GitHub asks for something automation can't answer
    * (email device verification, passkey or GitHub Mobile approval).
    */
-  async login(username: string, password: string, totpSecret?: string): Promise<void> {
+  async login(
+    loginIdentifier: string,
+    password: string,
+    totpSecret?: string,
+    expectedUsername = loginIdentifier,
+  ): Promise<void> {
     await this.openLoginPage();
-    await this.usernameInput.fill(username);
+    await this.usernameInput.fill(loginIdentifier);
     await this.passwordInput.fill(password);
     await this.signInButton.click();
 
@@ -65,6 +70,6 @@ export class LoginPage extends BasePage {
       await this.totpInput.fill(code); // GitHub submits automatically after 6 digits
     }
 
-    await this.expectLoggedInAs(username);
+    await this.expectLoggedInAs(expectedUsername);
   }
 }

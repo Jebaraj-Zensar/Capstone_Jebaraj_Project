@@ -71,6 +71,8 @@ export const env = {
   get uiBaseUrl() { return optional('GITHUB_UI_BASE_URL') ?? 'https://github.com'; },
   get apiBaseUrl() { return optional('GITHUB_API_BASE_URL') ?? 'https://api.github.com'; },
   get username() { return required('GITHUB_USERNAME'); },
+  /** Email or username accepted by GitHub's sign-in form. */
+  get loginEmail() { return optional('GITHUB_LOGIN_EMAIL') ?? this.username; },
   get password() { return requiredSecret('GITHUB_PASSWORD'); },
   get token() { return requiredSecret('GITHUB_TOKEN'); },
   get testRepository() { return required('GITHUB_TEST_REPOSITORY'); },

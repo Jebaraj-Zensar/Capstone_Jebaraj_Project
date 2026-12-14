@@ -42,7 +42,7 @@ setup('authenticate to GitHub', async ({ browser }) => {
     await loginPage.expectLoggedInAs(username, 5 * 60_000);
   } else {
     // 2b. Fully automated login from .env.
-    await loginPage.login(username, env.password, env.totpSecret);
+    await loginPage.login(env.loginEmail, env.password, env.totpSecret, username);
   }
 
   await context.storageState({ path: AUTH_STATE_FILE });
