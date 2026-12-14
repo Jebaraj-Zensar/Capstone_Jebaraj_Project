@@ -2,7 +2,7 @@
 
 **Playwright · TypeScript · AI-assisted · GitHub Actions** (AIQE programme, batch B6)
 
-![Playwright Tests](https://github.com/krishnamachary-nt-sundar/AIQE_Capstone_B6_20261202/actions/workflows/playwright.yml/badge.svg)
+![Playwright Tests](https://github.com/Jebaraj-Zensar/Capstone_Jebaraj_Project/actions/workflows/playwright.yml/badge.svg)
 
 ## Project objective
 A maintainable automation framework that tests **GitHub** through its web UI and its REST API. It shows:
@@ -69,8 +69,8 @@ A maintainable automation framework that tests **GitHub** through its web UI and
 
 ## Installation
 ```bash
-git clone https://github.com/krishnamachary-nt-sundar/AIQE_Capstone_B6_20261202.git
-cd AIQE_Capstone_B6_20261202
+git clone https://github.com/Jebaraj-Zensar/Capstone_Jebaraj_Project.git
+cd Capstone_Jebaraj_Project
 npm ci
 npx playwright install --with-deps
 cp .env.example .env      # then fill in your values (never commit .env)
@@ -81,7 +81,7 @@ cp .env.example .env      # then fill in your values (never commit .env)
 |---|---|---|
 | `GITHUB_UI_BASE_URL` / `GITHUB_API_BASE_URL` | all | Default to github.com / api.github.com |
 | `GITHUB_USERNAME` | auth, privacy, create tests | Your GitHub username |
-| `GITHUB_TEST_REPOSITORY` | capstone repo tests | `AIQE_Capstone_B6_20261202` |
+| `GITHUB_TEST_REPOSITORY` | capstone repo tests | `AIQE_Capstone_B6_Jebaraj` |
 | `GITHUB_TOKEN` | tests tagged `@auth` | Fine-grained PAT, **your account only** (never the organization). Read tests: any permissions. Create/delete: **Administration: Read and write** |
 | `GITHUB_PASSWORD`, `GITHUB_TOTP_SECRET` | automated UI login only | Prefer `npm run auth:manual`. Keeping a password and a 2FA seed in one file weakens 2FA, so use the automated path only with a dedicated test account |
 
@@ -204,4 +204,4 @@ The independent AI reviews were run by separate agents that saw the code but not
 - When the capstone ends: delete your personal access tokens at https://github.com/settings/personal-access-tokens.
 
 ## Contributor
-**krishnamachary-nt-sundar**: AIQE Capstone, Batch B6 (individual project)
+**Jebaraj-Zensar**: AIQE Capstone, Batch B6 (individual project)

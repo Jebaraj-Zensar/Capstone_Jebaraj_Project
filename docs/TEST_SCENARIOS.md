@@ -46,13 +46,13 @@ Prepared with AI as Test Designer (AI usage log AI-010). **Human review: ☐ pen
 | API-01 | P | Authenticated user | `GET /user` (token) | 200, JSON, `login` = configured user, `id` > 0, required fields | FR-AUTH-01, API-AUTH-01 | `tests/api/userApi.spec.ts` | 🔑 |
 | API-02 | P | Public user | `GET /users/octocat` | 200, login, type, html_url, public_repos ≥ 0 | FR-PROF-01 | `tests/api/userApi.spec.ts` | ✅ |
 | API-03 | P | Public repository details | `GET /repos/microsoft/playwright` | 200, JSON, name/owner/full_name/visibility/default_branch/html_url, rate-limit header present | FR-REP-02, API-RATE-01 | `tests/api/repositoryApi.spec.ts` | ✅ |
-| API-04 | P | Own private repository | `GET /repos/{me}/AIQE_Capstone_B6_20261202` (token) | 200, private = true, visibility private, `main` | FR-REP-02, BR-03 | `tests/api/repositoryApi.spec.ts` | 🔑 |
+| API-04 | P | Own private repository | `GET /repos/{me}/AIQE_Capstone_B6_Jebaraj` (token) | 200, private = true, visibility private, `main` | FR-REP-02, BR-03 | `tests/api/repositoryApi.spec.ts` | 🔑 |
 | API-05 | P | List my repositories | `GET /user/repos?per_page=100` | 200, array, 0 < length ≤ 100, required fields, contains capstone repo | API-PAGE-01 | `tests/api/repositoryApi.spec.ts` | 🔑 |
 | API-06 | P, C | Create test repository + correlation + cleanup | `POST /user/repos` → `GET` by captured name → `DELETE` | 201 with name/owner/public/`main`/description/URL; read-back id matches; delete 204 | FR-REP-01, FR-REP-04 | `tests/api/repositoryApi.spec.ts` (+ `testRepository` fixture) | 🔑 |
 | API-07 | N, S | No token on protected endpoint | `GET /user` (no auth) | 401 "Requires authentication", documentation_url, no user data | FR-AUTH-01, API-STAT-01 | `tests/api/userApi.spec.ts` | ✅ |
 | API-08 | N, S | Invalid token | `GET /user` (bad token) | 401 "Bad credentials", documentation_url | API-AUTH-01, API-STAT-01 | `tests/api/userApi.spec.ts` | ✅ |
 | API-09 | N | Missing resources (data-driven ×3) | `GET /repos/...`: non-existing repo, non-existing owner, invalid name | 404 "Not Found", body has message + documentation_url | API-STAT-01, API-ERR-01 | `tests/api/repositoryApi.spec.ts` | ✅ ×3 |
-| API-10 | N, S | Private repo, anonymous client | `GET /repos/{me}/AIQE_Capstone_B6_20261202` (no auth) | 404 (concealed), no repository fields | BR-09, NFR-PRIV-01 | `tests/api/repositoryApi.spec.ts` | ✅ |
+| API-10 | N, S | Private repo, anonymous client | `GET /repos/{me}/AIQE_Capstone_B6_Jebaraj` (no auth) | 404 (concealed), no repository fields | BR-09, NFR-PRIV-01 | `tests/api/repositoryApi.spec.ts` | ✅ |
 | API-11 | B | Pagination bounds | `GET /user/repos?per_page=1`, `=100`, `=101` | 1 item; ≤ 100 items; capped at 100 | API-PAGE-01 | — | 📝 |
 | API-12 | N | Duplicate repository name | `POST /user/repos` with an existing name | 422, no second repository created | FR-REP-01, BR-04 | — | 📝 (needs the create token; next candidate) |
 | API-13 | P | List public repositories | `GET /repositories` | 200, JSON array, length > 0; each entry has id/name/full_name/owner/html_url and is public | FR-REP-02, API-PAGE-01 | `tests/api/repositoryApi.spec.ts` | ✅ |

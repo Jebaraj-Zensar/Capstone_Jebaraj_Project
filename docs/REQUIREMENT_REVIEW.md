@@ -49,7 +49,7 @@ The framework must be explainable in a demo and viva (brief Parts 22–24).
   The brief lists several of these as *bonus* only, and the brief also says "avoid destructive account-level UI operations".
 
 ## 4. Preconditions
-- A GitHub account (organization email) and a dedicated **private** repository `AIQE_Capstone_B6_20261202` with a README on `main`.
+- A GitHub account (`Jebaraj-Zensar`) and a dedicated **private** repository `AIQE_Capstone_B6_Jebaraj` with a README on `main`.
 - A fine-grained personal access token in `.env` (never committed). The required permissions are in §9.
 - For signed-in UI tests: a saved browser session (`npm run auth:manual`) or `GITHUB_PASSWORD` (+ TOTP secret) in `.env`.
 - Node.js 18+, Playwright browsers installed, internet access to github.com and api.github.com.

@@ -24,16 +24,16 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/krishnamachary-nt-sundar/AIQE_Capstone_B6_20261202.git"
+    "url": "git+https://github.com/Jebaraj-Zensar/Capstone_Jebaraj_Project.git"
   },
   "keywords": [],
-  "author": "",
+  "author": "Jebaraj-Zensar",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/krishnamachary-nt-sundar/AIQE_Capstone_B6_20261202/issues"
+    "url": "https://github.com/Jebaraj-Zensar/Capstone_Jebaraj_Project/issues"
   },
-  "homepage": "https://github.com/krishnamachary-nt-sundar/AIQE_Capstone_B6_20261202#readme",
+  "homepage": "https://github.com/Jebaraj-Zensar/Capstone_Jebaraj_Project#readme",
   "devDependencies": {
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
